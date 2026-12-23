@@ -1,0 +1,5 @@
+data/
+results/*.sqlite
+__pycache__/
+.venv/
+.streamlit/secrets.toml

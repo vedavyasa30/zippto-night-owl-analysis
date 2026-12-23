@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippto Night Owl dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#183048;font:15px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:32px}h1{font-size:34px;margin:0}h2{font-size:21px}p{color:#516579}.top{border-top:6px solid #137e83;padding-top:20px}.filters,.cards{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.filters label,.card,section{background:white;border:1px solid #d9e2eb;border-radius:12px;padding:14px}.filters label{font-size:12px;flex:1;min-width:125px;color:#516579}select,button{font:inherit;color:#183048}select{display:block;width:100%;border:1px solid #c5d3df;border-radius:6px;padding:8px;margin-top:6px;background:white}.card{flex:1;min-width:145px}.card small{color:#516579}.card b{display:block;font-size:25px;margin-top:6px}section{margin-top:18px;overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:11px;border-bottom:1px solid #e1e8ee;white-space:nowrap}th:first-child,td:first-child{text-align:left}td button{border:0;background:none;color:#08777c;cursor:pointer;text-decoration:underline}.bar{height:11px;background:#137e83;border-radius:5px;min-width:2px}.barrow{display:grid;grid-template-columns:110px 1fr 85px;gap:12px;align-items:center;margin:9px 0}.muted{font-size:12px;color:#516579}button.reset{padding:8px 15px;background:#183048;color:white;border:0;border-radius:7px;cursor:pointer}
+</style>
+<main><div class="top"><div class="muted">ZIP PTO / ANALYTICS</div><h1>Night Owl performance</h1><p>Delivered orders · 28 Sep–22 Nov 2026 · IST · INR</p></div>
+<div id="filters" class="filters"></div><button class="reset" id="reset">Reset filters</button>
+<div id="cards" class="cards"></div><p class="muted">Repeat means 2+ orders per customer within the selected slice. Margin includes allocated night-store costs.</p>
+<section><h2>Breakdown</h2><label>Drill down by <select id="dimension"></select></label><div id="chart"></div><div id="table"></div></section>
+<p class="muted">Select a breakdown label to filter the dashboard. Aggregate data only.</p></main>
+<script>
+const data=/* DATA */;
+const dims=["city","band","week","group","period"], labels={city:"City",band:"Hour band",week:"Launch week",group:"Experiment group",period:"Period"};
+const state=Object.fromEntries(dims.map(d=>[d,"All"]));let breakdown="city";
+const fmt=(x,n=0)=>Number(x).toLocaleString("en-IN",{minimumFractionDigits:n,maximumFractionDigits:n});
+function options(d){return [...new Set(data.map(r=>String(r[d])))].filter(x=>x!=="All").sort((a,b)=>d==="week"?+a- +b:a.localeCompare(b))}
+function select(d){const el=document.createElement("select");["All",...options(d)].forEach(v=>el.add(new Option(v,v)));el.value=state[d];el.onchange=()=>{state[d]=el.value;render()};return el}
+function match(r,s){return dims.every(d=>String(r[d])===s[d])}
+function render(){
+ const filters=document.querySelector("#filters");filters.replaceChildren();
+ dims.forEach(d=>{let l=document.createElement("label");l.textContent=labels[d];l.append(select(d));filters.append(l)});
+ let r=data.find(r=>match(r,state)),cards=document.querySelector("#cards");cards.replaceChildren();
+ if(!r){cards.textContent="No matching orders.";document.querySelector("#chart").replaceChildren();document.querySelector("#table").replaceChildren();return}
+ let vals=[["Orders",fmt(r.orders)],["GMV","INR "+fmt(r.gmv)],["AOV","INR "+fmt(r.gmv/r.orders,2)],["Margin / order","INR "+fmt(r.margin/r.orders,2)],["Repeat",fmt(100*r.repeaters/r.customers,1)+"%"],["On time",fmt(100*r.ontime/r.orders,1)+"%"]];
+ vals.forEach(([k,v])=>{let e=document.createElement("div");e.className="card";let a=document.createElement("small"),b=document.createElement("b");a.textContent=k;b.textContent=v;e.append(a,b);cards.append(e)});
+ let available=dims.filter(d=>state[d]==="All"),s=document.querySelector("#dimension");s.replaceChildren();
+ if(!available.includes(breakdown))breakdown=available[0];available.forEach(d=>s.add(new Option(labels[d],d)));s.value=breakdown||"";s.onchange=()=>{breakdown=s.value;render()};
+ let rows=available.length?options(breakdown).map(v=>[v,data.find(r=>match(r,{...state,[breakdown]:v}))]).filter(x=>x[1]):[];
+ const chart=document.querySelector("#chart"),table=document.querySelector("#table");chart.replaceChildren();table.replaceChildren();
+ const max=Math.max(1,...rows.map(x=>x[1].orders));
+ rows.forEach(([v,r])=>{let e=document.createElement("div");e.className="barrow";let label=document.createElement("span"),bar=document.createElement("div"),num=document.createElement("span");label.textContent=v;bar.className="bar";bar.style.width=100*r.orders/max+"%";num.textContent=fmt(r.orders);e.append(label,bar,num);chart.append(e)});
+ let t=document.createElement("table"),h=t.createTHead().insertRow();[labels[breakdown]||"Slice","Orders","GMV","AOV","Margin / order","Repeat","On time"].forEach(v=>{let c=document.createElement("th");c.textContent=v;h.append(c)});
+ let body=t.createTBody();rows.forEach(([v,r])=>{let tr=body.insertRow(),b=document.createElement("button");b.textContent=v;b.onclick=()=>{state[breakdown]=v;render()};tr.insertCell().append(b);[fmt(r.orders),fmt(r.gmv),fmt(r.gmv/r.orders,2),fmt(r.margin/r.orders,2),fmt(100*r.repeaters/r.customers,1)+"%",fmt(100*r.ontime/r.orders,1)+"%"].forEach(v=>tr.insertCell().textContent=v)});table.append(t);
+}
+document.querySelector("#reset").onclick=()=>{dims.forEach(d=>state[d]="All");render()};render();
+</script></html>

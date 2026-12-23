@@ -1,0 +1,10 @@
+{
+  "night_users": {
+    "users": 8968,
+    "day_orders_per_user": 3.4391168599464765
+  },
+  "other_post_orderers": {
+    "users": 28612,
+    "day_orders_per_user": 3.9683000139801483
+  }
+}
