@@ -2,6 +2,18 @@
 
 Decision analysis for the midnight-to-04:00 IST grocery launch. The CFO memo is page 1 of [the report](Night_Owl_Report.pdf).
 
+## Submission links
+
+* [Live Streamlit dashboard](https://vedavyasa-zippto-night-owl.streamlit.app/)
+* [Decision report and CFO memo](https://github.com/vedavyasa30/zippto-night-owl-analysis/blob/main/Night_Owl_Report.pdf)
+* [SQL answers](https://github.com/vedavyasa30/zippto-night-owl-analysis/blob/main/answers.sql)
+
+## What I built
+
+Cleaned and reconciled 16 weeks of orders into a reproducible SQL analysis.  
+Measured night contribution and the free-delivery experiment with confidence intervals.  
+Built a filterable Streamlit dashboard, data chat and CFO decision report.
+
 ## Findings
 
 * Night contribution is INR -21.52 per order, including night-store costs. Day contribution is INR 97.17.
